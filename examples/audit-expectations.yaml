@@ -1,0 +1,23 @@
+# Copy this file to audit-expectations.yaml in your first scan root,
+# then edit it to describe what SHOULD exist. Anything declared here
+# but not found becomes a high-severity finding. All lists are optional.
+
+# Compose services that must be present in the scanned files.
+services: [immich, db]
+
+# Directories that must exist on this machine.
+directories:
+  - /srv/photos
+
+# Backup repositories that must exist, and what they must cover.
+repositories:
+  - tool: restic
+    path: /mnt/backup/restic
+    sources:
+      - /srv/photos
+      - volume:pgdata
+  - tool: borg
+    path: /mnt/offsite/borg
+    # Optional: a file your backup job touches on success.
+    marker: /var/lib/backup-jobs/borg.last-success
+    sources: [/srv/photos]
